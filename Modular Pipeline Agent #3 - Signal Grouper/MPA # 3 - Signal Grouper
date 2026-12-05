@@ -1,0 +1,36 @@
+# MPA # 3 - Signal Grouper:
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# Calculates each group's average voltage and percentage and sorts them from weakest to strongest.
+grouper_model = MiniBatchKMeans(n_clusters=4, random_state=7, n_init=3)
+groups = grouper_model.fit_predict(X)
+
+strengths = [grouper_model.cluster_centers_[i].mean() for i in range(4)]
+order = np.argsort(strengths)
+
+labels = [f"Group {i+1}" for i in range(4)]
+sorted_strengths = [strengths[i] for i in order]
+sorted_shares = [(groups == idx).mean() * 100 for idx in order]
+
+for i in range(4):
+    print(f"Group {i+1}: Strength = {sorted_strengths[i]:.5f} V | {sorted_shares[i]:.1f}% of data")
+
+# Plots data into a graph for visual aid.
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
+
+bars1 = axes[0].bar(labels, sorted_shares, width=0.5, color="teal")
+axes[0].set_ylim(0, 100)
+axes[0].set_ylabel("Share of Data (%)")
+axes[0].set_title("How Much Data Is in Each Group")
+for bar, share in zip(bars1, sorted_shares):
+    axes[0].text(bar.get_x() + bar.get_width()/2, share + 2, f"{share:.1f}%", ha="center", fontweight="bold")
+
+bars2 = axes[1].bar(labels, sorted_strengths, width=0.5, color="steelblue")
+axes[1].set_ylim(0, max(sorted_strengths) * 1.2)
+axes[1].set_ylabel("Average Voltage (V)")
+axes[1].set_title("Contraction Strength of Each Group")
+for bar, strength in zip(bars2, sorted_strengths):
+    axes[1].text(bar.get_x() + bar.get_width()/2, strength + (max(sorted_strengths)*0.03), f"{strength:.5f} V", ha="center", fontweight="bold")
+
+plt.tight_layout()
+plt.show()
