@@ -1,0 +1,10 @@
+# MPA # 4 - Pattern Trainer:
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# Reserves 80% of data for training the AI, while 20% is reserved for testing at the end to evaluate the AI's proficiency.
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=7)
+
+trainer_model = RandomForestClassifier(n_estimators=100, random_state=7, n_jobs=-1)
+trainer_model.fit(X_train, y_train)
+
+print(f"Trainer ready! 80% Trained ({len(X_train):,} samples) | 20% Saved for Testing ({len(X_test):,} samples).")
