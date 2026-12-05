@@ -1,1 +1,32 @@
+# MPA # 2 - Information Loader:
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+# Maps the different hand gestures between IDs and gives titles.
+GESTURES = {
+    1: "Hand at Rest", 2: "Clenched Fist", 3: "Wrist Flexion",
+    4: "Wrist Extension", 5: "Radial Deviation", 6: "Ulnar Deviation", 7: "Extended Palm"
+}
+sensors = ["channel1", "channel2", "channel3", "channel4", "channel5", "channel6", "channel7", "channel8"]
+
+# Processes all files, takes voltage values and splits the data into to sections for graphing.
+data_list = []
+for f in files:
+    df = pd.read_csv(f, sep="\t")
+    if "class" in df.columns:
+        df = df[df["class"] != 0].copy()
+        df[sensors] = df[sensors].abs().rolling(150, min_periods=1).mean()
+        data_list.append(df.iloc[150::25])
+
+full_data = pd.concat(data_list, ignore_index=True)
+X = full_data[sensors].values
+y = full_data["class"].values
+
+print("Loader ready! Loaded", len(X), "smoothed examples across", len(files), "files.")
+
+# Evaluates the mean voltage from each sensor given by the dataset and plots visuals.
+plt.figure(figsize=(9, 4))
+for gid, name in GESTURES.items():
+    plt.plot(["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"], X[y == gid].mean(axis=0), marker="o", label=name)
+plt.title("Loader Visual: Average Voltage Across 8 Forearm Sensors")
+plt.xlabel("Forearm Sensors (S1 - S8)"); plt.ylabel("Voltage (V)")
+plt.legend(bbox_to_anchor=(1.02, 1), loc="upper left"); plt.tight_layout(); plt.show()
