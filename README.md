@@ -5,6 +5,7 @@ Using AI to Interpret Muscular Signals that Dictate Hand Signals
 This AI features 6 Modular Pipeline Agents which assist the AI model in achieving it's goal:
 
 
+
 Importer
 
 Loader
@@ -16,6 +17,7 @@ Trainer
 Predictor
 
 Tester
+
 
 
 Ultimately, the goal of our AI is the following:
