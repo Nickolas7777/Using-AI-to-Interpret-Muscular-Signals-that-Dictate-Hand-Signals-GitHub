@@ -1,0 +1,120 @@
+# MPA # 6 - Prediction Tester:
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# Prints 3 initial test predictions to show some examples of experimentation.
+for i in range(3):
+    pred = predict_gesture(X_test[i], show_graph=False)
+    actual = GESTURES[y_test[i]]
+    print(f"Test {i+1}: Predicted '{pred}' | Actual '{actual}'")
+
+all_preds = trainer_model.predict(X_test)
+all_probs = trainer_model.predict_proba(X_test) * 100
+classes = list(trainer_model.classes_)
+
+# Sorts all test predictions into ranks based off of accuracy, and computes the average confidence provided by the AI.
+correct = 0
+close_miss = 0
+far_miss = 0
+
+correct_confs = []
+close_margins = []
+far_margins = []
+
+for true_id, pred_id, probs in zip(y_test, all_preds, all_probs):
+    ranked_indices = np.argsort(probs)[::-1]
+    ranked_gids = [classes[i] for i in ranked_indices]
+    top_prob = probs[ranked_indices[0]]
+    true_prob = probs[classes.index(true_id)]
+
+    if pred_id == true_id:
+        correct += 1
+        correct_confs.append(top_prob)
+    elif ranked_gids[1] == true_id:
+        close_miss += 1
+        close_margins.append(top_prob - true_prob)
+    else:
+        far_miss += 1
+        far_margins.append(top_prob - true_prob)
+
+total = len(X_test)
+overall_acc = (correct / total) * 100
+avg_correct_conf = np.mean(correct_confs) if correct_confs else 0.0
+avg_close_gap = np.mean(close_margins) if close_margins else 0.0
+avg_far_gap = np.mean(far_margins) if far_margins else 0.0
+
+print(f"\nTester Result: {overall_acc:.1f}% Accuracy across {total:,} unseen signals.")
+print(f"  - Correct Guesses (Rank #1)   : {correct:,} | Avg Winning Confidence: {avg_correct_conf:.1f}%")
+print(f"  - Close Misses    (Rank #2)   : {close_miss:,} | Avg Margin Missed By : {avg_close_gap:.1f}%")
+print(f"  - Far Misses      (Rank #3-7) : {far_miss:,} | Avg Margin Missed By : {avg_far_gap:.1f}%\n")
+
+# Calculates the model's accuracy and prints a visual graph providing results of the testing.
+short_names = ["Hand at\nRest", "Clenched\nFist", "Wrist\nFlexion", "Wrist\nExtension", "Radial\nDev.", "Ulnar\nDev.", "Extended\nPalm"]
+gesture_accs = []
+sample_counts = []
+correct_counts = []
+
+for gid in GESTURES:
+    mask = (y_test == gid)
+    tot = int(mask.sum())
+    corr = int((all_preds[mask] == gid).sum())
+    acc = (corr / tot) * 100 if tot > 0 else 0.0
+    gesture_accs.append(acc)
+    sample_counts.append(tot)
+    correct_counts.append(corr)
+
+x1 = np.arange(len(GESTURES))
+fig, ax = plt.subplots(figsize=(11, 4.2))
+bars1 = ax.bar(x1, gesture_accs, width=0.52, color="steelblue", label="Gesture Accuracy (%)")
+ax.axhline(overall_acc, color="crimson", linestyle="--", linewidth=1.5, label=f"Overall Accuracy ({overall_acc:.1f}%)")
+
+ax.set_ylim(0, 118)
+ax.set_xticks(x1)
+ax.set_xticklabels(short_names, fontsize=9.5)
+ax.set_ylabel("Prediction Accuracy (%)")
+ax.set_title("Tester Visual 1: AI Accuracy & Signal Count by Hand Movement")
+ax.grid(axis="y", alpha=0.3)
+ax.legend(loc="lower right")
+
+for bar, acc, corr, tot in zip(bars1, gesture_accs, correct_counts, sample_counts):
+    ax.text(
+        bar.get_x() + bar.get_width() / 2,
+        acc + 2.5,
+        f"{acc:.1f}%\n({corr}/{tot})",
+        ha="center", va="bottom", fontsize=8.5, fontweight="bold"
+    )
+
+plt.tight_layout()
+plt.show()
+
+# Plots the percentage of the testing along with the count of correct guesses, and some additional data.
+closeness_labels = [
+    f"Correct Guesses\n(Rank #1 | Avg {avg_correct_conf:.1f}% Conf.)",
+    f"Close Misses\n(Rank #2 | Avg {avg_close_gap:.1f}% Gap)",
+    f"Far Misses\n(Rank #3–#7 | Avg {avg_far_gap:.1f}% Gap)"
+]
+closeness_counts = [correct, close_miss, far_miss]
+closeness_pcts = [(c / total) * 100 for c in closeness_counts]
+
+x2 = np.arange(len(closeness_labels))
+fig, ax = plt.subplots(figsize=(11, 4.4))
+bars2 = ax.bar(x2, closeness_pcts, width=0.45, color="steelblue", label="Share of Test Signals (%)")
+ax.axhline(overall_acc, color="crimson", linestyle="--", linewidth=1.5, label=f"Overall Accuracy ({overall_acc:.1f}%)")
+
+ax.set_ylim(0, 122)
+ax.set_xticks(x2)
+ax.set_xticklabels(closeness_labels, fontsize=9.5)
+ax.set_ylabel("Share of Test Signals (%)")
+ax.set_title("Tester Visual 2: Guess Closeness, Rank Thresholds & Confidence Margins")
+ax.grid(axis="y", alpha=0.3)
+ax.legend(loc="upper right")
+
+for bar, pct, cnt in zip(bars2, closeness_pcts, closeness_counts):
+    ax.text(
+        bar.get_x() + bar.get_width() / 2,
+        pct + 2.5,
+        f"{pct:.1f}%\n({cnt:,}/{total:,})",
+        ha="center", va="bottom", fontsize=8.5, fontweight="bold"
+    )
+
+plt.tight_layout()
+plt.show()
