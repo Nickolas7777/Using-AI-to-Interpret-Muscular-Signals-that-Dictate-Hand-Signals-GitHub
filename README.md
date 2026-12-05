@@ -1,5 +1,7 @@
 Using AI to Interpret Muscular Signals that Dictate Hand Signals
+
 (Notice: This project was AI assisted (Gemini AI) )
+
 This AI features 6 Modular Pipeline Agents which assist the AI model in achieving it's goal:
 
 
