@@ -38,4 +38,6 @@ Project Results/Graphs:
 <img width="1089" height="430" alt="download" src="https://github.com/user-attachments/assets/f3eb79e4-fe4b-4d8f-ae87-517e9ae8ad7b" />
 
 Larger Purpose of this Project:
+
+
 This project serves a dual purpose: providing me and my fellow teammate with hands-on experience in website planning, program creation, and AI designing, while demonstrating how far modern-day technologies have advanced. By interpreting muscular signals with machine learning, technologies like this pave the way for real-world solutions, such as advanced prosthetics that empower individuals who have experienced limb loss with AI-driven movement, and remote limb-control that enables robotic hands to be operated seamlessly from a distance using a person's own limbs and sensors. Ultimately, this project highlights how modern engineering and artificial intelligence can be harnessed to build accessible, life-changing assistive technologies for those who need them most.
