@@ -1,1 +1,41 @@
-Information
+# MPA # 1 - Data Importer:
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# Loads data and file utilities and tools and stores the repository link into the program.
+import os, glob, zipfile, subprocess
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.cluster import MiniBatchKMeans
+from sklearn.ensemble import RandomForestClassifier
+
+# Imports Github data from project's repository.
+GITHUB_USER = "Nickolas7777"
+REPO_NAME = "Using-AI-to-Interpret-Muscular-Signals-that-Dictate-Hand-Signals-GitHub"
+REPO_URL = f"https://github.com/{GITHUB_USER}/{REPO_NAME}.git"
+
+# Checks if the files are already downloaded, if not, it takes the data from the Github.
+if not os.path.exists(REPO_NAME):
+  print("Cloning dataset from Nickolas7777's Github repository...")
+  res = subprocess.run(["git", "clone", "--depth", "1", REPO_URL], capture_output=True, text=True)
+  if res.returncode != 0:
+    raise RuntimeError(f"Gitclone failed: {res.stderr}")
+
+# Unpacks layers of the zip files into readable data, gathers the .txt files and records them.
+os.makedirs("uci_data", exist_ok=True)
+for _ in range(2):
+    for zfile in glob.glob(f"{REPO_NAME}/**/*.zip", recursive=True) + glob.glob("uci_data/**/*.zip", recursive=True):
+        if zipfile.is_zipfile(zfile):
+            with zipfile.ZipFile(zfile, "r") as zf:
+                zf.extractall("uci_data")
+
+files = sorted([
+    f for f in glob.glob("uci_data/**/*.txt", recursive=True) + glob.glob(f"{REPO_NAME}/data/**/*.txt", recursive=True)
+    if "README" not in f.upper()
+])
+
+if len(files) == 0:
+    raise FileNotFoundError(f"Cloned the repo, but found no .zip or .txt files inside '{REPO_NAME}/data/'. Check that the UCI file is committed inside 'data/'!")
+
+print("Data Importer ready! Found", len(files), "recording files from GitHub.")
